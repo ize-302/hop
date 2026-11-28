@@ -118,6 +118,20 @@ startup_command = "nvim"
 | `path` | Working directory (supports `~` expansion) |
 | `startup_command` | Command to run when the session is created |
 
+### Random names for every new session
+
+When you run plain `tmux` or `tmux new`, tmux names the session `0`, `1`, `2` and so on. To get a random name like `brave-otter` instead, add this line to your tmux config (`~/.tmux.conf` or `~/.config/tmux/tmux.conf`):
+
+```tmux
+set-hook -g session-created 'run-shell "hop --auto-name #{q:session_name}"'
+```
+
+Then reload the config with `tmux source-file <your config file>`. From then on, tmux runs hop each time a session is created, and hop renames it if its name is only digits.
+
+> **Gotcha:** hop can't tell a number tmux picked from one you typed, so `tmux new -s 42` gets a random name too.
+
+> **Heads up:** the rename happens just after tmux creates the session, so a `tmux ls` run straight away may still show the number for a moment.
+
 ## Usage
 
 Run `hop` to open the session picker:
