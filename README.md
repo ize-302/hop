@@ -14,7 +14,7 @@ Managing tmux sessions can be tedious. You forget session names, lose track of w
 - Saved session templates that auto-create with the right directory and startup command
 - Quick keyboard shortcuts for common actions (create, rename, kill, detach)
 - Smart prioritization with clear visual distinction between attached and detached sessions
-- Lightning-fast performance with intelligent caching
+- Fast startup: a single Go binary
 
 Instead of remembering session names and typing commands, just run `hop` and press Enter.
 
@@ -23,33 +23,31 @@ Instead of remembering session names and typing commands, just run `hop` and pre
 - **Fuzzy search** - Quickly find sessions by typing
 - **Saved sessions** - Define session templates in TOML with name, path, and startup command
 - **Smart prioritization** - Current client's session appears first, attached sessions highlighted
-- **Lightning fast** - Optimized startup with caching (7x performance improvement)
+- **Single binary** - Written in Go, no scripts or data files to install
 - **Keyboard-driven** - All actions accessible via shortcuts
 
 ## Requirements
 
-- **bash** (4.0+)
 - **tmux**
 - **fzf** - Fuzzy finder for the session list
-- **gum** - For confirmation dialogs and input prompts
-- **Python 3.11+** - For TOML parsing (uses built-in `tomllib`)
+- **Go 1.24+** - Only to build hop
 
 ### Installing dependencies
 
 **Arch Linux:**
 ```bash
-sudo pacman -S tmux fzf gum python
+sudo pacman -S tmux fzf go
 ```
 
 **macOS (Homebrew):**
 ```bash
-brew install tmux fzf gum python
+brew install tmux fzf go
 ```
 
 **Ubuntu/Debian:**
 ```bash
-sudo apt install tmux fzf python3
-# gum requires manual install: https://github.com/charmbracelet/gum#installation
+sudo apt install tmux fzf golang
+# If your release's golang is older than 1.24, get Go from https://go.dev/dl/
 ```
 
 ## Installation
@@ -67,38 +65,20 @@ sudo apt install tmux fzf python3
    ./install
    ```
 
-   This will install hop to `/usr/local/bin`, data files to `/usr/local/share/hop`, and create a default `sessions.toml` configuration file in `~/.config/hop/` if it doesn't exist.
+   This builds hop, installs it to `/usr/local/bin`, and creates a default `sessions.toml` configuration file in `~/.config/hop/` if it doesn't exist.
 
 3. Run it:
    ```bash
    hop
    ```
 
-### Option 2: Manual installation
+### Option 2: go install
 
-1. Clone or download this repository:
-   ```bash
-   git clone https://github.com/ize-302/hop.git
-   cd hop
-   ```
+```bash
+go install github.com/ize-302/hop@latest
+```
 
-2. Make the script executable:
-   ```bash
-   chmod +x hop
-   ```
-
-3. (Optional) Add to your PATH:
-   ```bash
-   ln -s "$(pwd)/hop" ~/.local/bin/hop
-   # Or copy to a directory in your PATH
-   sudo cp hop /usr/local/bin/
-   sudo cp -r data /usr/local/share/hop/
-   ```
-
-4. Run it:
-   ```bash
-   hop
-   ```
+This puts `hop` in `$(go env GOPATH)/bin` (usually `~/go/bin`), which needs to be in your `PATH`. Copy [config/sessions-template.toml](config/sessions-template.toml) to `~/.config/hop/sessions.toml` to get started.
 
 ### Uninstalling
 
@@ -163,9 +143,9 @@ hop
 ### Display
 
 ```
-★ Personal · 2h ago *        # Current client session (top priority)
+★ Personal · 2h 5m ago *     # Current client session (top priority)
 main · 5m ago                # Other client attached session (green)
-★ Notes · 1h ago             # Saved session, detached (gray)
+★ Notes · 1h 0m ago          # Saved session, detached (gray)
 work · 45m ago               # Regular session, detached (gray)
 ★ File manager · (saved)     # Saved session, not yet created
 ```
@@ -183,13 +163,27 @@ work · 45m ago               # Regular session, detached (gray)
 
 hop uses [Semantic Versioning](https://semver.org/). Version information is stored in the `VERSION` file.
 
+### Building and testing
+
+```bash
+go build -o hop .   # build ./hop
+go test ./...       # run the tests
+go vet ./...        # catch common mistakes
+```
+
+| Folder | What's in it |
+|--------|--------------|
+| `main.go` | Command-line flags, and switching to a session |
+| `internal/config` | Reads `sessions.toml` |
+| `internal/tmux` | The tmux commands hop runs |
+| `internal/sessions` | Builds, orders and colours the list |
+| `internal/picker` | Shows the list in fzf |
+| `internal/prompt` | Yes/no and text prompts |
+| `internal/names` | Random `adjective-noun` session names |
+
 ### CI/CD
 
-GitHub Actions runs CI (syntax check and functional test) on every push and pull request.
-
-### Cache Location
-
-hop stores cached data in the XDG cache directory (`~/.cache/hop/`) for optimal performance and standards compliance.
+GitHub Actions checks formatting, vets, tests and builds hop on every push and pull request.
 
 ### Releasing
 

@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- hop is now a Go program instead of a bash script. Building it needs
+  Go 1.24+; `./install` builds it for you. Run `./install` again to
+  upgrade: it also removes the old `/usr/local/share/hop` folder.
+- `hop --list` prints `name<TAB>display` per line, so fzf gets the real
+  session name back without parsing the coloured text.
+
+### Removed
+
+- python3, gum and shuf are no longer needed. The word lists for random
+  session names are built into the binary.
+- The cache in `~/.cache/hop`. The Go version is fast enough without it,
+  so the list is never a few seconds out of date any more.
+
+### Fixed
+
+- Picking a session matches its exact name. Before, picking the saved
+  session "work" could switch to a running "workshop".
+- Session names containing ` · ` are handled correctly.
+- Works on macOS: the bash version used Linux-only `date`, `stat` and
+  `grep` options.
+- CI downloaded the macOS build of fzf onto its Linux runner.
+
+### Added
+
+- `hop --version` and `hop --help`.
+- Unit tests for the config, list ordering, time display and fzf
+  bindings.
+
 ## [0.1.5] - 2026-10-25
 
 ### Changed
