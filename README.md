@@ -130,6 +130,8 @@ Then reload the config with `tmux source-file <your config file>`. From then on,
 
 > **Gotcha:** hop can't tell a number tmux picked from one you typed, so `tmux new -s 42` gets a random name too.
 
+> **Heads up:** the rename happens just after tmux creates the session, so a `tmux ls` run straight away may still show the number for a moment.
+
 ## Usage
 
 Run `hop` to open the session picker:
