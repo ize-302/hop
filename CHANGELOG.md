@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Breaking
 
 - hop is now a Go program instead of a bash script. Building it needs
@@ -92,7 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Random session name generation
 - Basic CLI interface with keyboard shortcuts
 
-[Unreleased]: https://github.com/ize-302/hop/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/ize-302/hop/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ize-302/hop/releases/tag/v0.2.0
 [0.1.5]: https://github.com/ize-302/hop/releases/tag/v0.1.5
 [0.1.4]: https://github.com/ize-302/hop/releases/tag/v0.1.4
 [0.1.0]: https://github.com/ize-302/hop/releases/tag/v0.1.0
