@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `hop --auto-name`: gives sessions that tmux numbered (`0`, `1`, ...) a
+  random name. Turn it on with a tmux `session-created` hook; the README
+  shows the line to add to your tmux config.
+
+### Fixed
+
+- Ctrl+N no longer suggests a random name that's already in use.
+
 ## [0.2.0] - 2026-11-28
 
 ### Breaking

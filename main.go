@@ -33,6 +33,9 @@ Used by the list's key bindings:
   hop --rename NAME    rename a session
   hop --kill NAME      kill a session
   hop --detach NAME    detach the clients of a session
+
+Used by a tmux hook (see the README):
+  hop --auto-name NAME give a session tmux numbered (0, 1, ...) a random name
 `
 
 func main() {
@@ -65,6 +68,8 @@ func run(args []string) error {
 		return kill(name)
 	case "--detach":
 		return detach(name)
+	case "--auto-name":
+		return autoName(name)
 	case "--version", "-v":
 		fmt.Println("hop", strings.TrimSpace(version))
 		return nil
@@ -134,7 +139,7 @@ func switchTo(name string, saved []config.Session) error {
 }
 
 func create() error {
-	name, err := prompt.Input("Session name", names.Random())
+	name, err := prompt.Input("Session name", names.Unused(tmux.Exists))
 	if err != nil || name == "" {
 		return err
 	}
@@ -142,6 +147,16 @@ func create() error {
 		return err
 	}
 	return tmux.SwitchTo(name)
+}
+
+// autoName renames a session tmux named with a number to a random name.
+// Sessions you named yourself are left alone. tmux's session-created
+// hook calls it for every new session.
+func autoName(name string) error {
+	if !names.IsDefault(name) {
+		return nil
+	}
+	return tmux.Rename(name, names.Unused(tmux.Exists))
 }
 
 func rename(name string) error {
