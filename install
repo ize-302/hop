@@ -1,22 +1,25 @@
 #!/bin/bash
 
-# Simple installer for hop
+# Simple installer for hop: builds the Go binary and copies it to
+# /usr/local/bin. Run it from the repository folder.
 
 set -e
 
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 INSTALL_BIN="/usr/local/bin"
-INSTALL_SHARE="/usr/local/share/hop"
 SCRIPT_NAME="hop"
-DATA_DIR="data"
+# Versions before 0.2.0 kept their word lists here
+OLD_SHARE="/usr/local/share/hop"
 
 if [ "$1" = "--uninstall" ]; then
     echo "Uninstalling hop..."
     sudo rm -f "$INSTALL_BIN/$SCRIPT_NAME"
-    sudo rm -rf "$INSTALL_SHARE"
+    sudo rm -rf "$OLD_SHARE"
     echo "hop uninstalled. User configurations in ~/.config/hop/ have been preserved."
 else
-    # Check dependencies
-    deps=("tmux" "fzf" "gum" "python3" "shuf")
+    # go is only needed to build; tmux and fzf are needed to run
+    deps=("go" "tmux" "fzf")
     for dep in "${deps[@]}"; do
         if ! command -v "$dep" >/dev/null 2>&1; then
             echo "Error: $dep is not installed. Please install it first."
@@ -25,13 +28,15 @@ else
     done
     echo "Dependencies OK."
 
-    # Install
+    echo "Building hop..."
+    go build -o "$SCRIPT_NAME" .
+
     echo "Installing hop..."
-    sudo mkdir -p "$INSTALL_SHARE"
-    sudo cp "$DATA_DIR/adjectives.txt" "$INSTALL_SHARE/"
-    sudo cp "$DATA_DIR/nouns.txt" "$INSTALL_SHARE/"
-    sudo cp "$SCRIPT_NAME" "$INSTALL_BIN/"
-    sudo chmod +x "$INSTALL_BIN/$SCRIPT_NAME"
+    sudo install -m 755 "$SCRIPT_NAME" "$INSTALL_BIN/$SCRIPT_NAME"
+    if [ -d "$OLD_SHARE" ]; then
+        sudo rm -rf "$OLD_SHARE"
+        echo "Removed $OLD_SHARE (no longer needed)"
+    fi
 
     # Setup user configuration
     echo "Setting up user configuration..."
@@ -49,6 +54,9 @@ else
     else
         echo "sessions.toml already exists, skipping template copy"
     fi
+
+    # Versions before 0.2.0 cached data here; the Go version doesn't
+    rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/hop" "$CONFIG_DIR/cache"
 
     echo "hop installed successfully. Run 'hop' to use."
 fi

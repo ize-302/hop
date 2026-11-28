@@ -53,9 +53,9 @@ fi
   die "main isn't the same as origin/main: pull or push first."
 command -v gh >/dev/null || die "gh isn't installed (pacman -S github-cli)."
 gh auth status >/dev/null 2>&1 || die "gh isn't logged in (gh auth login)."
-for f in hop install; do
-  bash -n "$f" || die "$f has a syntax error."
-done
+bash -n install || die "install has a syntax error."
+go vet ./... || die "go vet found problems."
+go test ./... >/dev/null || die "Tests fail: run go test ./... to see why."
 
 # The compare link gives the repo's URL, so it isn't written here twice
 link=$(grep -m1 '^\[Unreleased\]: ' CHANGELOG.md || true)

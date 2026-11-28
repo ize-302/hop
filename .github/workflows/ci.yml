@@ -7,30 +7,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y tmux python3
-          # Install fzf
-          wget -O fzf.tar.gz https://github.com/junegunn/fzf/releases/download/v0.67.0/fzf-0.67.0-darwin_amd64.tar.gz
-          tar -xzf fzf.tar.gz
-          sudo mv fzf /usr/local/bin/
-          # Install gum
-          wget -O gum.deb https://github.com/charmbracelet/gum/releases/download/v0.17.0/gum_0.17.0_amd64.deb
-          sudo dpkg -i gum.deb
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
 
-      - name: Syntax check
-        run: bash -n hop
+      - name: Install tmux
+        run: sudo apt-get update && sudo apt-get install -y tmux
 
-      - name: Functional test
-        run: |
-          timeout 10 ./hop --list || echo "Interactive test skipped"
-          ./hop --list | wc -l | grep -q '[0-9]' && echo "List works"
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
 
-      - name: Version check
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        run: go build -o hop .
+
+      - name: Smoke test
         run: |
-          if [ -f VERSION ]; then
-            echo "Version: $(cat VERSION)"
-          else
-            echo "No VERSION file found"
-          fi
+          ./hop --version
+          tmux new-session -d -s ci-test
+          ./hop --list | grep -q 'ci-test' && echo "List works"
+          tmux kill-server
+
+      - name: Installer syntax check
+        run: bash -n install
