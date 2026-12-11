@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
 ### Changed
 
 - Spawned (running unsaved) sessions and saved sessions are now split into
@@ -117,7 +119,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Random session name generation
 - Basic CLI interface with keyboard shortcuts
 
-[Unreleased]: https://github.com/ize-302/hop/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ize-302/hop/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ize-302/hop/releases/tag/v0.4.0
 [0.3.0]: https://github.com/ize-302/hop/releases/tag/v0.3.0
 [0.2.0]: https://github.com/ize-302/hop/releases/tag/v0.2.0
 [0.1.5]: https://github.com/ize-302/hop/releases/tag/v0.1.5
