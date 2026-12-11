@@ -4,7 +4,6 @@ package main
 
 import (
 	_ "embed"
-	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -161,7 +160,7 @@ func autoName(name string) error {
 
 func rename(name string) error {
 	if name == "" {
-		return errors.New("--rename needs a session name")
+		return nil
 	}
 	newName, err := prompt.Input("New name", name)
 	if err != nil || newName == "" || newName == name {
@@ -172,7 +171,7 @@ func rename(name string) error {
 
 func kill(name string) error {
 	if name == "" {
-		return errors.New("--kill needs a session name")
+		return nil
 	}
 	ok, err := prompt.Confirm(fmt.Sprintf("Kill session '%s'?", name))
 	if err != nil || !ok {
@@ -183,7 +182,7 @@ func kill(name string) error {
 
 func detach(name string) error {
 	if name == "" {
-		return errors.New("--detach needs a session name")
+		return nil
 	}
 	ok, err := prompt.Confirm(fmt.Sprintf("Detach session '%s'?", name))
 	if err != nil || !ok {
