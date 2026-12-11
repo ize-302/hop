@@ -28,10 +28,12 @@ type Entry struct {
 
 // Build returns the picker lines in this order:
 //
-//  1. the session this client is in (or, outside tmux, the first
-//     attached one), so it sits at the top
-//  2. the other running sessions that aren't saved, newest first
-//  3. the saved sessions, in sessions.toml order, running or not
+//  1. spawned (unsaved running) sessions under a "spawned" header, newest
+//     first, with the pinned session at the top of the section if it's spawned
+//  2. saved sessions under a "saved" header, in sessions.toml order, with
+//     the pinned session at the top of the section if it's saved
+//
+// Empty sections are omitted.
 func Build(saved []config.Session, running []tmux.Session, current string, now time.Time) []Entry {
 	byName := make(map[string]tmux.Session, len(running))
 	for _, s := range running {
@@ -74,15 +76,36 @@ func Build(saved []config.Session, running []tmux.Session, current string, now t
 		otherEntries = append(otherEntries, Entry{r.Name, runningText(r, current, now)})
 	}
 
-	var top, rest []Entry
-	for _, e := range slices.Concat(otherEntries, savedEntries) {
-		if e.Name == pinned && top == nil {
-			top = []Entry{e}
-		} else {
-			rest = append(rest, e)
+	var out []Entry
+	if len(otherEntries) > 0 {
+		out = append(out, Entry{Display: dim + "── spawned ──────────────────────" + reset})
+		out = append(out, pinTop(otherEntries, pinned)...)
+	}
+	if len(savedEntries) > 0 {
+		out = append(out, Entry{Display: dim + "── saved ────────────────────────" + reset})
+		out = append(out, pinTop(savedEntries, pinned)...)
+	}
+	return out
+}
+
+// pinTop moves the entry matching pinned to the front of entries.
+func pinTop(entries []Entry, pinned string) []Entry {
+	if pinned == "" {
+		return entries
+	}
+	for i, e := range entries {
+		if e.Name == pinned {
+			if i == 0 {
+				return entries
+			}
+			out := make([]Entry, 0, len(entries))
+			out = append(out, e)
+			out = append(out, entries[:i]...)
+			out = append(out, entries[i+1:]...)
+			return out
 		}
 	}
-	return append(top, rest...)
+	return entries
 }
 
 // runningText is "name · 5m ago", green if attached, with " *" if it's

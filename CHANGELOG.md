@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Spawned (running unsaved) sessions and saved sessions are now split into
+  labeled sections (`spawned` first, then `saved`), with empty sections
+  omitted.
+- The current or attached session is now pinned to the top of its own
+  section, so an attached saved session stays in the `saved` group below
+  `spawned`.
+- Section headers are automatically skipped during navigation and excluded
+  from fuzzy search, so they cannot be highlighted or selected in `fzf`.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

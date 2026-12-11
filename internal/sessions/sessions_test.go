@@ -36,8 +36,8 @@ func TestBuildOrder(t *testing.T) {
 	}
 
 	got := names(Build(saved, running, "personal", now))
-	// current first, then unsaved running newest first, then saved in file order
-	want := []string{"personal", "new", "old", "notes", "files"}
+	// spawned header + unsaved running newest first, then saved header + saved with current pinned inside saved
+	want := []string{"", "new", "old", "", "personal", "notes", "files"}
 	if !slices.Equal(got, want) {
 		t.Errorf("order = %v, want %v", got, want)
 	}
@@ -50,7 +50,7 @@ func TestBuildPinsFirstAttachedOutsideTmux(t *testing.T) {
 		{Name: "c", Created: ago(2 * time.Hour), Attached: true},
 	}
 	got := names(Build(nil, running, "", now))
-	want := []string{"b", "a", "c"}
+	want := []string{"", "b", "a", "c"}
 	if !slices.Equal(got, want) {
 		t.Errorf("order = %v, want %v", got, want)
 	}
@@ -62,7 +62,16 @@ func TestBuildNothingPinned(t *testing.T) {
 		{Name: "newer", Created: ago(time.Minute)},
 	}
 	got := names(Build(nil, running, "", now))
-	want := []string{"newer", "older"}
+	want := []string{"", "newer", "older"}
+	if !slices.Equal(got, want) {
+		t.Errorf("order = %v, want %v", got, want)
+	}
+}
+
+func TestBuildSavedOnlyOmitsSpawnedHeader(t *testing.T) {
+	saved := []config.Session{{Name: "notes"}, {Name: "files"}}
+	got := names(Build(saved, nil, "", now))
+	want := []string{"", "notes", "files"}
 	if !slices.Equal(got, want) {
 		t.Errorf("order = %v, want %v", got, want)
 	}
@@ -77,15 +86,26 @@ func TestBuildDisplayText(t *testing.T) {
 	}
 	entries := Build(saved, running, "main", now)
 
-	want := map[string]string{
-		"main":  "main · 5m ago *",
-		"work":  "work · 45m ago",
-		"notes": "★ notes · 1h 0m ago",
-		"files": "★ files · (saved)",
+	want := []struct {
+		name    string
+		display string
+	}{
+		{"", "── spawned ──────────────────────"},
+		{"main", "main · 5m ago *"},
+		{"work", "work · 45m ago"},
+		{"", "── saved ────────────────────────"},
+		{"notes", "★ notes · 1h 0m ago"},
+		{"files", "★ files · (saved)"},
 	}
-	for _, e := range entries {
-		if got := plain(e.Display); got != want[e.Name] {
-			t.Errorf("%s shows %q, want %q", e.Name, got, want[e.Name])
+	if len(entries) != len(want) {
+		t.Fatalf("len(entries) = %d, want %d", len(entries), len(want))
+	}
+	for i, e := range entries {
+		if e.Name != want[i].name {
+			t.Errorf("entry[%d].Name = %q, want %q", i, e.Name, want[i].name)
+		}
+		if got := plain(e.Display); got != want[i].display {
+			t.Errorf("entry[%d].Display = %q, want %q", i, got, want[i].display)
 		}
 	}
 
